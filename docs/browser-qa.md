@@ -1,6 +1,22 @@
 # Browser regression suite
 
-Seven Playwright cases cover the stream. The Chromium project runs all seven, including one API-only check. Firefox repeats the live hiring flow and recovery from a failed API read. The [test source](../frontend/qa/tests/career.spec.ts) and [recorded failing trace](evidence/application-count.trace.zip) are included.
+Seven Playwright cases cover the stream. The Chromium project runs all seven, including one API-only check. Firefox repeats the live hiring flow and recovery from a failed API read. [Test source](../frontend/qa/tests/career.spec.ts)
+
+## Counter demo
+
+**The API returned 1 application. The UI showed 0.**
+
+The demo intentionally introduces a one-line bug in the Applications tile. To inspect the captured failure, open the saved trace from `frontend` after completing setup.
+
+```sh
+corepack pnpm@10.34.9 exec playwright show-trace ../docs/evidence/application-count.trace.zip
+```
+
+1. Select **One submitted application must be counted** in Actions and open **Errors**. The feed check for `APPLICATION SENT` passed. The Applications tile assertion expected `1` and received `0`.
+2. Open **Network**, select **stats**, then **Response**. FastAPI returned HTTP 200 for `GET /api/stats` with `"applications_sent": 1` and `"offers": 0`. The backend had recorded the submission correctly.
+3. Compare the response with the tile binding. The demo patch makes the tile read `stats.offers`. Restoring `stats.applications_sent` makes the same assertion pass. [One-line patch](../frontend/qa/demo/application-count.patch) · [Reproduce the demo](#reproduce-the-counter-demo)
+
+The saved trace retains the failed assertion, DOM snapshots and network responses. Source paths are relative to the repository and the screencast retains only its final frame. [Download the trace](evidence/application-count.trace.zip)
 
 ## Test plan and coverage map
 
@@ -18,9 +34,16 @@ The viewer joins one shared, read-only hiring simulation. The most damaging fail
 
 Each case starts a separate synthetic career. Startup snapshots use the real engine to reach a known stage. Live checks start the normal simulator loop after the viewer connects. Only the two outage cases intercept traffic.
 
-## Run locally
+## Set up a clean checkout
 
-Start in the repository root with Git, Python 3.13 and Node.js 24 including Corepack. Install the backend in the root virtual environment so the runner can find it.
+Use Git, Python 3.13 and Node.js 24 with Corepack. For a fresh checkout of the QA branch, run the following commands in PowerShell or a Linux shell.
+
+```sh
+git clone --branch codex/playwright-regression-suite --single-branch https://github.com/nevchr/Fly-Gets-a-Software-Job.git
+cd Fly-Gets-a-Software-Job
+```
+
+From the repository root, choose the commands for your platform. The runner expects the Python virtual environment at the root and starts the API and viewer itself.
 
 **Windows PowerShell**
 
@@ -54,18 +77,15 @@ The fixture explicitly selects the app's `MockBrainAdapter` with seed `1643`. Th
 
 ## Inspect a failure
 
-From `frontend`, serve the latest regular run's report and select the failed assertion. Its trace includes the action timeline, DOM snapshots and network responses. Playwright also saves a screenshot and prints the path to the raw trace.
+From `frontend`, serve the latest local report. Open a failed test and select its trace to see the action timeline, DOM snapshots and network responses.
 
 ```sh
 corepack pnpm@10.34.9 exec playwright show-report
-corepack pnpm@10.34.9 exec playwright show-trace ../docs/evidence/application-count.trace.zip
 ```
 
-The second command opens the included demo trace. Substitute a failed run's `trace.zip` to inspect that run. The [pull-request workflow](../.github/workflows/playwright.yml) uses the same two projects with zero retries. It uploads the HTML report and its trace attachments as `playwright-report` for 14 days. After extracting the artifact, pass its directory to `playwright show-report`.
+To open a raw trace directly, run `corepack pnpm@10.34.9 exec playwright show-trace "<path-to-trace.zip>"` with the path printed by the failed test. On GitHub Actions, download the run's `playwright-report` artifact, unzip it, then pass the directory containing `index.html` to `show-report`. The pull-request workflow runs both projects with zero retries and retains reports for 14 days. [Workflow](../.github/workflows/playwright.yml)
 
-## Reproduce the caught regression
-
-The upstream history through `44c9fb4` contains the initial app and two documentation commits. This demo uses a [temporary one-line fault](../frontend/qa/demo/application-count.patch) that makes the Applications tile read the offer count. After one submission, the two values differ.
+## Reproduce the counter demo
 
 From the repository root, after completing setup, run the appropriate command.
 
@@ -86,5 +106,3 @@ The script applies the fault, runs the Chromium counter test, reverses the patch
 | Temporary fault, Chromium counter test | One failure. The Applications tile showed `0` after one submission. |
 | Restored component, full suite | All nine project checks passed with zero retries. |
 | Separate repeatability run | All 27 project checks passed across three repetitions. |
-
-In the captured trace, select the failed `toHaveText` assertion to see expected `1` and received `0`. In **Network**, open `GET /api/stats`. Its HTTP 200 response contains `applications_sent: 1` and `offers: 0`, which isolates the fault to the displayed counter. Hosted CI awaits a pull request.
