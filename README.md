@@ -4,6 +4,12 @@ One persistent fruit fly is trying to get hired in software. Every visitor watch
 
 The production backend now runs the open-source `flybrain 0.1.0` simulation of the [MaleCNS v1.0 adult male fruit-fly central nervous system](https://research.google/blog/a-connectomics-milestone-mapping-the-complete-male-fruit-fly-brain/). The published source connectome contains more than 166,000 neurons and 125 million synaptic contacts; the local `flybrain` runtime loads 166,700 neurons and 25,582,938 processed neuron-to-neuron model edges. A seeded mock backend remains available for tests and debugging, and the UI always identifies which backend is active.
 
+## Browser QA
+
+The Playwright suite follows one job from listing to accepted offer, checks that a refresh preserves the active career, and verifies that viewers can recover from a failed request or dropped live connection. Seven checks run in the Chromium project, including an API validation case. Firefox repeats the live hiring flow and API recovery.
+
+With an intentionally introduced counter bug, the API reported **1 application** while the dashboard showed **0**. The trace put the failed assertion alongside the successful API response, narrowing the error to the dashboard. The Applications tile was reading the offer count. [QA guide, setup and failure trace](docs/browser-qa.md)
+
 ## What is included
 
 - FastAPI application with a continuously running, restart-safe state machine
