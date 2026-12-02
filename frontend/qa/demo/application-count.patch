@@ -1,0 +1,9 @@
+diff --git a/frontend/src/components/StatsGrid.tsx b/frontend/src/components/StatsGrid.tsx
+--- a/frontend/src/components/StatsGrid.tsx
++++ b/frontend/src/components/StatsGrid.tsx
+@@ -18,4 +18,4 @@ export function StatsGrid({ stats }: { stats: CareerStats }) {
+   const core = [
+-    ['APPLICATIONS', stats.applications_sent], ['REJECTIONS', rejected],
++    ['APPLICATIONS', stats.offers], ['REJECTIONS', rejected],
+     ['INTERVIEWS', stats.technical_interviews], ['OFFERS', stats.offers],
+   ] as const

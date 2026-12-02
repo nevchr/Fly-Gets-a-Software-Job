@@ -4,6 +4,8 @@ One persistent fruit fly is trying to get hired in software. Every visitor watch
 
 The production backend now runs the open-source `flybrain 0.1.0` simulation of the [MaleCNS v1.0 adult male fruit-fly central nervous system](https://research.google/blog/a-connectomics-milestone-mapping-the-complete-male-fruit-fly-brain/). The published source connectome contains more than 166,000 neurons and 125 million synaptic contacts; the local `flybrain` runtime loads 166,700 neurons and 25,582,938 processed neuron-to-neuron model edges. A seeded mock backend remains available for tests and debugging, and the UI always identifies which backend is active.
 
+The [Playwright regression guide](docs/browser-qa.md) covers local setup, the seven risk-ranked cases, pull-request checks and a reproducible failure with a trace.
+
 ## What is included
 
 - FastAPI application with a continuously running, restart-safe state machine
